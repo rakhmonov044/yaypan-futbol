@@ -42,7 +42,6 @@
       overflow-x: hidden;
     }
 
-    /* iOS Liquid Glass fon nurlari */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -63,7 +62,6 @@
       padding: 12px 12px 96px 12px;
     }
 
-    /* Shaffof suvlik (iOS Glassmorphism) karta */
     .glass-card {
       background: var(--glass);
       backdrop-filter: blur(22px) saturate(165%);
@@ -83,7 +81,6 @@
       margin-bottom: 10px;
     }
 
-    /* Yuqori UCL Banner + Foydalanuvchi Profili */
     .ucl-top-banner {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(37, 99, 235, 0.24), rgba(15, 23, 42, 0.78));
       backdrop-filter: blur(24px) saturate(170%);
@@ -148,7 +145,6 @@
       box-shadow: 0 0 8px var(--ucl-gold);
     }
 
-    /* Profil bloki (Rasm, Ism, Login/Username, ID, Rol) */
     .profile-strip {
       display: flex;
       align-items: center;
@@ -232,7 +228,6 @@
       color: #a5f3fc;
     }
 
-    /* Sarlavhalar va teglar */
     .sec-head {
       display: flex;
       justify-content: space-between;
@@ -271,7 +266,6 @@
       margin-bottom: 12px;
     }
 
-    /* Taymerlar */
     .timers-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -305,7 +299,6 @@
       color: var(--ucl-gold);
     }
 
-    /* Maydon (UCL Pitch Broadcast Card) */
     .pitch-glass {
       background: linear-gradient(160deg, rgba(6, 78, 59, 0.52), rgba(15, 23, 42, 0.78));
       border: 1px solid rgba(16, 185, 129, 0.36);
@@ -380,7 +373,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Navbat ro'yxati */
     .queue-stack {
       display: flex;
       flex-direction: column;
@@ -425,7 +417,6 @@
       object-fit: cover;
     }
 
-    /* Tugmalar va formalar */
     .btn {
       width: 100%;
       padding: 11px 14px;
@@ -481,7 +472,6 @@
       border-color: var(--ucl-cyan);
     }
 
-    /* UCL Jadval */
     .table-wrap {
       overflow-x: auto;
       border-radius: 14px;
@@ -530,7 +520,6 @@
       font-size: 13px;
     }
 
-    /* Sub-tabs & Admin panellar */
     .seg-tabs {
       display: flex;
       gap: 6px;
@@ -572,7 +561,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* iOS Floating Dock Navigation */
     .dock-wrap {
       position: fixed;
       left: 10px;
@@ -619,7 +607,6 @@
 
     .muted { color: var(--muted); font-size: 12px; }
 
-    /* Toast xabarnoma */
     .toast {
       position: fixed;
       top: 14px;
@@ -645,7 +632,6 @@
   <div id="toast" class="toast">Saqlandi</div>
 
   <div class="app-shell">
-    <!-- UCL BANNER + FOYDALANUVCHI PROFILI -->
     <div class="ucl-top-banner">
       <div class="ucl-brand-row">
         <div>
@@ -672,7 +658,6 @@
       </div>
     </div>
 
-    <!-- 1. 4 JAMOALI LIGA -->
     <div id="page-l4" class="page active">
       <div class="glass-card">
         <div class="sec-head">
@@ -732,7 +717,6 @@
       </div>
     </div>
 
-    <!-- 2. 2 JAMOALI O'YINLAR (ALOHIDA JADVAL) -->
     <div id="page-m2" class="page">
       <div class="glass-card">
         <div class="sec-head">
@@ -785,7 +769,6 @@
       </div>
     </div>
 
-    <!-- 3. STATISTIKA (UCL DARAYASIDA) -->
     <div id="page-stats" class="page">
       <div class="seg-tabs">
         <button class="seg-btn active" id="tab-mode-l4" onclick="changeStatsMode('l4')">🏆 4 Jamoali Liga</button>
@@ -836,7 +819,6 @@
       </div>
     </div>
 
-    <!-- 4. ALOHIDA ADMIN PANELLARI (FAQAT ADMINLAR UCHUN) -->
     <div id="page-admin" class="page">
       <div class="glass-card">
         <div class="sec-head">
@@ -850,7 +832,6 @@
         </div>
       </div>
 
-      <!-- ALOHIDA PANEL 1: JAMOALAR (QO'SHISH, RASM TAHRIRLASH, O'CHIRISH) -->
       <div id="adm-panel-teams" class="admin-subpanel active">
         <div class="glass-card">
           <h3 class="sec-title" style="margin-bottom:10px;">➕ Yangi Jamoa Yaratish</h3>
@@ -867,7 +848,6 @@
         </div>
       </div>
 
-      <!-- ALOHIDA PANEL 2: FUTBOLCHILAR (QO'SHISH, GOL YOZISH, O'CHIRISH) -->
       <div id="adm-panel-players" class="admin-subpanel">
         <div class="glass-card">
           <h3 class="sec-title" style="margin-bottom:10px;">🏃‍♂️ Yangi Futbolchi Qo‘shish</h3>
@@ -893,7 +873,6 @@
         </div>
       </div>
 
-      <!-- ALOHIDA PANEL 3: MUSOBAQA TARKIBLARI VA BAZA -->
       <div id="adm-panel-matches" class="admin-subpanel">
         <div class="glass-card">
           <h3 class="sec-title" style="margin-bottom:8px;">🏆 4 Jamoali Liga Tarkibi</h3>
@@ -921,7 +900,6 @@
     </div>
   </div>
 
-  <!-- iOS FLOATING DOCK MENYU -->
   <div class="dock-wrap">
     <div class="dock-bar">
       <button class="dock-btn active" onclick="openPage('page-l4', this)">
@@ -944,21 +922,10 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. SOZLAMALAR: ADMIN IDLAR VA ONLAYN BAZA (FIREBASE REALTIME DB)
-    // =========================================================================
     const ADMIN_IDS = [606993130];
-
-    // Agar barcha foydalanuvchilar onlayn rejimda bir xil natijani ko'rishi uchun
-    // Firebase Realtime Database URL ni qo'ysangiz (masalan: "https://sizning-proyekt-default-rtdb.firebaseio.com"),
-    // tizim avtomatik onlayn sinxronizatsiyaga o'tadi. Bo'sh tursa ham xatosiz ishlaydi.
-    const FIREBASE_DB_URL = "";
-
+    const FIREBASE_DB_URL = "https://yaypan-fudbol-default-rtdb.firebaseio.com";
     const STORAGE_KEY = "yaypan_futbol_ucl_state_v2";
 
-    // =========================================================================
-    // 2. TELEGRAM FOYDALANUVCHI PROFILI (RASM, ISM, LOGIN, ID)
-    // =========================================================================
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       try {
@@ -1014,9 +981,6 @@
       }
     }
 
-    // =========================================================================
-    // 3. MA'LUMOTLAR TUZILMASI (4 LIGA VA 2 O'YIN ALOHIDA)
-    // =========================================================================
     function createInitialState() {
       return {
         updatedAt: Date.now(),
@@ -1071,9 +1035,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(state)
         });
-      } catch (e) {
-        // Xatolik bo'lsa ham mahalliy holat saqlangan, ilova qotmaydi
-      }
+      } catch (e) {}
     }
 
     async function pullFromOnline() {
@@ -1084,7 +1046,7 @@
       if (!FIREBASE_DB_URL) {
         dot.className = "dot local";
         label.textContent = "MAHALLIY REJIM";
-        if (statusTxt) statusTxt.textContent = "Mahalliy tezkor baza faol. Onlayn sinxronlash uchun kodda FIREBASE_DB_URL ni kiriting.";
+        if (statusTxt) statusTxt.textContent = "Mahalliy tezkor baza faol.";
         return;
       }
 
@@ -1123,16 +1085,12 @@
       pullFromOnline().then(() => showToast("Holat yangilandi"));
     }
 
-    // Har 4 soniyada onlayn o'zgarishlarni tekshirib turadi (qotmasdan, orqa fonda)
     setInterval(() => {
       if (FIREBASE_DB_URL && !isSaving) {
         pullFromOnline();
       }
     }, 4000);
 
-    // =========================================================================
-    // 4. YORDAMCHI FUNKSIYALAR VA TOAST
-    // =========================================================================
     let toastTimer = null;
     function showToast(text) {
       const el = document.getElementById("toast");
@@ -1154,14 +1112,11 @@
       return `<div class="${sizeClass}">${initials}</div>`;
     }
 
-    // =========================================================================
-    // 5. TAYMERLAR (2 SOAT / 5 DAQIQA VA 1 SOAT)
-    // =========================================================================
-    let l4SessionSec = 7200; // 2 soat
-    let l4MatchSec = 300;    // 5 daqiqa
+    let l4SessionSec = 7200;
+    let l4MatchSec = 300;
     let l4Active = false;
 
-    let m2Sec = 3600;        // 1 soat
+    let m2Sec = 3600;
     let m2Active = false;
 
     function fmtHMS(sec) {
@@ -1218,9 +1173,6 @@
       showToast("1 soatlik taymer yangilandi");
     }
 
-    // =========================================================================
-    // 6. 4 JAMOALI LIGA QOIDALARI (G'OLIB QOLADI, MAG'LUB OXIRIGA; DURANGDA IKKALASI OXIRIGA)
-    // =========================================================================
     function l4GoalWin(side) {
       if (!isAdmin) return;
       if (state.l4Queue.length < 2) {
@@ -1280,9 +1232,6 @@
       saveAndSync("Durang — ikkala jamoa navbat oxiriga o‘tdi");
     }
 
-    // =========================================================================
-    // 7. 2 JAMOALI O'YINLAR (ALOHIDA JADVAL)
-    // =========================================================================
     function m2ScoreInc(side) {
       if (!isAdmin) return;
       if (side === "A") state.m2ScoreA += 1;
@@ -1330,9 +1279,6 @@
       saveAndSync("2 jamoali o‘yin alohida jadvalga yozildi");
     }
 
-    // =========================================================================
-    // 8. ADMIN FUNKSIYALARI: JAMOA QO'SHISH / RASM TAHRIRLASH / O'CHIRISH
-    // =========================================================================
     function adminCreateTeam() {
       if (!isAdmin) return;
       const name = document.getElementById("adm-team-name").value.trim();
@@ -1394,9 +1340,6 @@
       saveAndSync("Jamoa o‘chirildi");
     }
 
-    // =========================================================================
-    // 9. ADMIN FUNKSIYALARI: FUTBOLCHI QO'SHISH / GOL YOZISH / O'CHIRISH
-    // =========================================================================
     function adminCreatePlayer() {
       if (!isAdmin) return;
       const name = document.getElementById("adm-player-name").value.trim();
@@ -1469,9 +1412,6 @@
       saveAndSync("2 jamoali o‘yin juftligi yangilandi");
     }
 
-    // =========================================================================
-    // 10. NAVIGATSIYA VA RENDER
-    // =========================================================================
     function openPage(pageId, btnEl) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
@@ -1500,7 +1440,6 @@
     }
 
     function renderAll() {
-      // 4 Liga maydon va navbat
       const tA = getTeamById(state.l4Queue[0]) || { name: "Jamoa 1", logo: "" };
       const tB = getTeamById(state.l4Queue[1]) || { name: "Jamoa 2", logo: "" };
       document.getElementById("l4-name-a").textContent = tA.name;
@@ -1531,13 +1470,12 @@
           }).join("")
         : `<div class="muted">Navbatda boshqa jamoa yo‘q</div>`;
 
-      // 2 O'yin maydon va tarix
       const mA = getTeamById(state.m2Pair[0]) || { name: "Jamoa A", logo: "" };
       const mB = getTeamById(state.m2Pair[1]) || { name: "Jamoa B", logo: "" };
       document.getElementById("m2-name-a").textContent = mA.name;
       document.getElementById("m2-name-b").textContent = mB.name;
       document.getElementById("m2-logo-a").outerHTML = renderLogoHTML(mA, "club-logo").replace('class="club-logo"', 'id="m2-logo-a" class="club-logo"');
-      document.getElementById("m2-logo-b").outerHTML = renderLogoHTML(mB, "club-logo").replace('class="club-logo"', 'id="m2-logo-b" class="club-logo"');
+      document.getElementById("m2-logo-b").outerHTML = renderLogoHTML(mB, "club-logo").replace('id="m2-logo-a"', '').replace('class="club-logo"', 'id="m2-logo-b" class="club-logo"');
       document.getElementById("m2-sc-a").textContent = state.m2ScoreA;
       document.getElementById("m2-sc-b").textContent = state.m2ScoreB;
 
@@ -1545,7 +1483,6 @@
         ? state.m2History.map(h => `<div class="queue-row"><span style="font-weight:700; font-size:13px;">${h}</span><span class="pill-tag">Yakunlangan</span></div>`).join("")
         : `<div class="muted">Hozircha 2 jamoali o‘yinlar natijasi yo‘q</div>`;
 
-      // Jamoalar jadvali (UCL uslubida saralash: Ochko -> To'plar farqi -> Urilgan gol)
       const rankedTeams = [...state.teams].sort((a, b) => {
         const sa = a[statsMode], sb = b[statsMode];
         if (sb.pts !== sa.pts) return sb.pts - sa.pts;
@@ -1577,7 +1514,6 @@
           }).join("")
         : `<tr><td colspan="7" class="muted">Jamoalar qo‘shilmagan</td></tr>`;
 
-      // Futbolchilar jadvali
       const rankedPlayers = [...state.players].sort((a, b) => {
         const ga = statsMode === "l4" ? a.l4Goals : a.m2Goals;
         const gb = statsMode === "l4" ? b.l4Goals : b.m2Goals;
@@ -1600,7 +1536,6 @@
           }).join("")
         : `<tr><td colspan="4" class="muted">Futbolchilar qo‘shilmagan</td></tr>`;
 
-      // Admin boshqaruv ro'yxatlari va select menyular
       if (isAdmin) {
         document.getElementById("adm-teams-manage-list").innerHTML = state.teams.length
           ? state.teams.map(t => `
@@ -1652,7 +1587,6 @@
       }
     }
 
-    // Ishga tushirish
     loadLocalState();
     renderProfile();
     renderAll();
