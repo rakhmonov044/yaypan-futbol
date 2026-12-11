@@ -8,13 +8,13 @@
   <style>
     :root {
       --bg-top: #071324;
-      --bg-mid: #0c223d;
-      --bg-bot: #06101e;
+      --bg-mid: #0b233f;
+      --bg-bot: #050f1d;
       --glass: rgba(255, 255, 255, 0.11);
-      --glass-strong: rgba(255, 255, 255, 0.16);
+      --glass-strong: rgba(255, 255, 255, 0.17);
       --border: rgba(255, 255, 255, 0.22);
       --text: #f4f8ff;
-      --muted: rgba(226, 238, 255, 0.72);
+      --muted: rgba(226, 238, 255, 0.74);
       --accent: #38bdf8;
       --mint: #34d399;
       --gold: #fbbf24;
@@ -33,8 +33,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 18%, rgba(52, 211, 153, 0.16), transparent 40%),
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.24), transparent 42%),
+        radial-gradient(circle at 86% 16%, rgba(52, 211, 153, 0.16), transparent 40%),
         linear-gradient(175deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
       overflow-x: hidden;
     }
@@ -51,9 +51,9 @@
     .app {
       position: relative;
       z-index: 2;
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 14px 14px 96px;
+      padding: 14px 14px 104px;
     }
 
     .glass {
@@ -62,40 +62,21 @@
       -webkit-backdrop-filter: blur(22px) saturate(165%);
       border: 1px solid var(--border);
       box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.32),
+        0 12px 32px rgba(0, 0, 0, 0.34),
         inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .hero {
       border-radius: 26px;
-      padding: 18px;
-      margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(52, 211, 153, 0.08)),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255,255,255,0.03) 0px,
-          rgba(255,255,255,0.03) 24px,
-          transparent 24px,
-          transparent 48px
-        );
-      pointer-events: none;
+      padding: 16px 18px;
+      margin-bottom: 12px;
     }
 
     .hero-top {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
@@ -105,27 +86,25 @@
     }
 
     .crest {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 16px;
       display: grid;
       place-items: center;
-      font-size: 24px;
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.35), rgba(52, 211, 153, 0.22));
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+      font-size: 22px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.36), rgba(52, 211, 153, 0.24));
+      border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
     .hero h1 {
       margin: 0;
-      font-size: 20px;
-      font-weight: 750;
-      letter-spacing: -0.02em;
+      font-size: 19px;
+      font-weight: 800;
     }
 
     .hero p {
       margin: 3px 0 0;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
     }
 
@@ -136,11 +115,10 @@
       padding: 7px 11px;
       border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 650;
+      font-weight: 700;
       background: rgba(52, 211, 153, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      border: 1px solid rgba(52, 211, 153, 0.36);
       color: #a7f3d0;
-      white-space: nowrap;
     }
 
     .dot {
@@ -155,7 +133,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .tab-btn {
@@ -165,19 +143,18 @@
       background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 750;
       cursor: pointer;
-      backdrop-filter: blur(18px);
       transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
     .tab-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .tab-btn.active {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.38), rgba(56, 189, 248, 0.18));
-      border-color: rgba(125, 211, 252, 0.7);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.42), rgba(56, 189, 248, 0.18));
+      border-color: rgba(125, 211, 252, 0.72);
       box-shadow: 0 8px 22px rgba(56, 189, 248, 0.24);
     }
 
@@ -192,43 +169,63 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .card-title {
       margin: 0;
       font-size: 15.5px;
-      font-weight: 750;
+      font-weight: 800;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .meta-chip {
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .btn-4k {
-      min-height: 44px;
-      padding: 0 16px;
-      border-radius: 15px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.32);
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.42), rgba(14, 165, 233, 0.22));
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.44), rgba(14, 165, 233, 0.22));
       color: #ffffff;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 750;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255,255,255,0.45);
-      transition: transform 0.14s ease, filter 0.15s ease;
+      transition: transform 0.14s ease;
     }
 
     .btn-4k:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .btn-mint {
-      background: linear-gradient(145deg, rgba(52, 211, 153, 0.42), rgba(16, 185, 129, 0.24));
+      background: linear-gradient(145deg, rgba(52, 211, 153, 0.45), rgba(16, 185, 129, 0.24));
+    }
+
+    .btn-gold {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.42), rgba(217, 119, 6, 0.24));
     }
 
     .btn-danger {
-      background: linear-gradient(145deg, rgba(251, 113, 133, 0.36), rgba(225, 29, 72, 0.2));
+      background: linear-gradient(145deg, rgba(251, 113, 133, 0.38), rgba(225, 29, 72, 0.22));
       min-height: 36px;
       padding: 0 11px;
       font-size: 12px;
@@ -241,7 +238,7 @@
       gap: 8px;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 540px) {
       .grid-2 {
         grid-template-columns: 1fr;
       }
@@ -252,7 +249,7 @@
       min-height: 44px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(6, 17, 32, 0.58);
+      background: rgba(6, 17, 32, 0.62);
       color: var(--text);
       padding: 10px 13px;
       font-size: 14px;
@@ -283,7 +280,7 @@
     }
 
     .item-main {
-      font-weight: 650;
+      font-weight: 700;
       font-size: 14px;
     }
 
@@ -297,11 +294,35 @@
       padding: 5px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 750;
       background: rgba(251, 191, 36, 0.18);
       border: 1px solid rgba(251, 191, 36, 0.36);
       color: #fde68a;
       white-space: nowrap;
+    }
+
+    .badge-live {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(6, 17, 32, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .score-num {
+      font-size: 26px;
+      font-weight: 900;
+      color: #7dd3fc;
     }
 
     .toast {
@@ -309,12 +330,12 @@
       left: 50%;
       bottom: 20px;
       transform: translateX(-50%);
-      z-index: 20;
+      z-index: 30;
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 650;
-      background: rgba(10, 25, 47, 0.9);
+      font-weight: 700;
+      background: rgba(10, 25, 47, 0.94);
       border: 1px solid rgba(125, 211, 252, 0.45);
       backdrop-filter: blur(16px);
       display: none;
@@ -370,8 +391,21 @@
     let activeTab = 't4';
     let lastJsonSnapshot = '';
     let state = {
-      t4: { title: "4 Talik Qishki Liga", date: "Belgilanmoqda", time: "Belgilanmoqda", teams: [] },
-      t2: { title: "2 Talik Bahs", date: "Belgilanmoqda", time: "Belgilanmoqda", teams: [] },
+      t4: {
+        title: "4 Talik Qishki Liga",
+        date: "Bugun",
+        time: "18:00",
+        status: "Kutilmoqda",
+        teams: []
+      },
+      t2: {
+        title: "2 Talik Bahs",
+        date: "Bugun",
+        time: "19:30",
+        status: "Kutilmoqda",
+        teams: []
+      },
+      goals: [],
       announcements: [],
       players: []
     };
@@ -390,22 +424,24 @@
       }[c]));
     }
 
+    function normalizeMode(rawMode, defTitle, defTime) {
+      const m = rawMode && typeof rawMode === 'object' ? rawMode : {};
+      return {
+        title: m.title || defTitle,
+        date: m.date || "Bugun",
+        time: m.time || defTime,
+        status: m.status || "Kutilmoqda",
+        teams: Array.isArray(m.teams) ? m.teams : (m.teams && typeof m.teams === 'object' ? Object.values(m.teams) : [])
+      };
+    }
+
     function normalizeState(raw) {
       const d = raw && typeof raw === 'object' ? raw : {};
       const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
       return {
-        t4: {
-          title: d.t4?.title || "4 Talik Qishki Liga",
-          date: d.t4?.date || "Belgilanmoqda",
-          time: d.t4?.time || "Belgilanmoqda",
-          teams: toArr(d.t4?.teams)
-        },
-        t2: {
-          title: d.t2?.title || "2 Talik Bahs",
-          date: d.t2?.date || "Belgilanmoqda",
-          time: d.t2?.time || "Belgilanmoqda",
-          teams: toArr(d.t2?.teams)
-        },
+        t4: normalizeMode(d.t4, "4 Talik Qishki Liga", "18:00"),
+        t2: normalizeMode(d.t2, "2 Talik Bahs", "19:30"),
+        goals: toArr(d.goals),
         announcements: toArr(d.announcements),
         players: toArr(d.players)
       };
@@ -447,7 +483,6 @@
       }
     }
 
-    // Klaviatura yopilmasligi uchun faqat foydalanuvchi input ichida bo'lmaganda qayta chizamiz
     function isUserTyping() {
       const el = document.activeElement;
       if (!el) return false;
@@ -463,70 +498,155 @@
       render(true);
     }
 
+    function renderModeView(key) {
+      const box = state[key];
+      const maxTeams = key === 't4' ? 4 : 2;
+      const label = key === 't4' ? '4 Talik Liga' : "2 Talik O'yinlar";
+      const isStarted = box.status === 'Boshlandi';
+      const isFinished = box.status === 'Tugallandi';
+
+      const tA = box.teams[0]?.name || '1-Jamoa';
+      const tB = box.teams[1]?.name || '2-Jamoa';
+      const modeGoals = state.goals.filter(g => g.mode === key);
+      const goalsA = modeGoals.filter(g => g.team === tA).length;
+      const goalsB = modeGoals.filter(g => g.team === tB).length;
+
+      const teamsHtml = box.teams.length
+        ? box.teams.map((t, i) => `
+            <div class="item-row">
+              <div>
+                <div class="item-main">${i + 1}. 🛡 ${esc(t.name)} ${t.byUser ? '<span class="item-sub">(Jamoa arizasi)</span>' : ''}</div>
+                <div class="item-sub">${esc(t.captain || 'Kapitan ko‘rsatilmagan')}</div>
+              </div>
+              ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeTeam('${key}', ${i})">O‘chirish</button>` : ''}
+            </div>
+          `).join('')
+        : `<div class="item-sub">Hali jamoalar qo‘shilmagan.</div>`;
+
+      const matchControlCard = `
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">⏱ O‘yin holati va vaqti</h3>
+            <span class="badge ${isStarted ? 'badge-live' : ''}">${esc(box.status)}</span>
+          </div>
+          ${isAdmin ? `
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input id="modeDateInput" type="text" value="${esc(box.date)}" placeholder="Sana (masalan: Bugun)" />
+              <input id="modeTimeInput" type="text" value="${esc(box.time)}" placeholder="Soat (masalan: 18:30)" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-4k" onclick="saveSchedule('${key}')">🕒 Vaqtni saqlash</button>
+              <button class="btn-4k btn-mint" onclick="setModeStatus('${key}', 'Boshlandi')">▶️ O‘yinni boshlash</button>
+              <button class="btn-4k btn-gold" onclick="setModeStatus('${key}', 'Tugallandi')">🏁 Yakunlash</button>
+            </div>
+          ` : `
+            <div class="item-sub">Boshlanish vaqti: <b>${esc(box.date)}</b> • <b>${esc(box.time)}</b></div>
+          `}
+        </div>
+      `;
+
+      const goalTrackerCard = `
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">⚽ Gol va Hisob qaydnomasi</h3>
+            <span class="badge">${modeGoals.length} gol</span>
+          </div>
+          ${key === 't2' ? `
+            <div class="score-box">
+              <div>
+                <div class="item-main">${esc(tA)}</div>
+                <div class="score-num">${goalsA}</div>
+              </div>
+              <div style="font-size:18px; font-weight:800; opacity:0.6;">:</div>
+              <div>
+                <div class="item-main">${esc(tB)}</div>
+                <div class="score-num">${goalsB}</div>
+              </div>
+            </div>
+          ` : ''}
+          ${box.teams.length ? `
+            <div class="grid-2" style="margin-bottom:8px;">
+              <select id="goalTeamSelect">
+                ${box.teams.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('')}
+              </select>
+              <input id="goalScorerInput" type="text" placeholder="Gol urgan o‘yinchi ismi" />
+            </div>
+            <button class="btn-4k btn-mint" onclick="recordGoal('${key}')">⚽ Gol urildi (Qayd etish)</button>
+          ` : `<div class="item-sub">Gol qayd etish uchun avval jamoa qo‘shing.</div>`}
+
+          <div style="margin-top:12px;">
+            ${modeGoals.length ? modeGoals.slice().reverse().map((g, idx) => `
+              <div class="item-row">
+                <div>
+                  <div class="item-main">⚽ ${esc(g.scorer || 'Noma’lum o‘yinchi')} — <b>${esc(g.team)}</b></div>
+                  <div class="item-sub">${esc(g.time || '')}</div>
+                </div>
+                ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeGoal('${key}', ${state.goals.length - 1 - idx})">O‘chirish</button>` : ''}
+              </div>
+            `).join('') : `<div class="item-sub">Hali gol qayd etilmagan.</div>`}
+          </div>
+        </div>
+      `;
+
+      const joinFormCard = `
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">${isAdmin ? '🛠 Admin: Jamoa qo‘shish' : '➕ Jamoa qo‘shish (Ro‘yxatdan o‘tish)'}</h3>
+            <span class="badge">${box.teams.length}/${maxTeams}</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input id="teamNameInput" type="text" placeholder="Jamoa nomi" />
+            <input id="teamCapInput" type="text" placeholder="Kapitan / telefon yoki izoh" />
+          </div>
+          <button class="btn-4k btn-mint" onclick="addTeam('${key}', ${!isAdmin})">➕ Jamoani qo‘shish</button>
+          ${!isAdmin && box.teams.length >= maxTeams ? `<div class="item-sub" style="margin-top:6px; color:#fde68a;">Asosiy ${maxTeams} talik o‘rin to‘lgan, qo‘shsangiz zaxira/qo‘shimcha ro‘yxatga tushadi.</div>` : ''}
+        </div>
+      `;
+
+      return `
+        <div class="card glass">
+          <div class="card-head">
+            <h2 class="card-title">${esc(label)}</h2>
+            <span class="badge ${isStarted ? 'badge-live' : ''}">${box.teams.length}/${maxTeams} jamoa • ${esc(box.status)}</span>
+          </div>
+          <div class="meta-strip">
+            <span class="meta-chip">📢 ${esc(box.title)}</span>
+            <span class="meta-chip">📅 ${esc(box.date)}</span>
+            <span class="meta-chip">⏰ ${esc(box.time)}</span>
+          </div>
+          ${teamsHtml}
+        </div>
+        ${matchControlCard}
+        ${joinFormCard}
+        ${goalTrackerCard}
+      `;
+    }
+
     function render(forceRender = false) {
       if (!forceRender && isUserTyping()) return;
       const area = document.getElementById('contentArea');
 
       if (activeTab === 't4' || activeTab === 't2') {
-        const key = activeTab;
-        const box = state[key];
-        const maxTeams = key === 't4' ? 4 : 2;
-        const label = key === 't4' ? '4 Talik Liga' : "2 Talik O'yinlar";
-
-        const teamsHtml = box.teams.length
-          ? box.teams.map((t, i) => `
-              <div class="item-row">
-                <div>
-                  <div class="item-main">${i + 1}. 🛡 ${esc(t.name)}</div>
-                  <div class="item-sub">${esc(t.captain || 'Kapitan ko‘rsatilmagan')}</div>
-                </div>
-                ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeTeam('${key}', ${i})">O‘chirish</button>` : ''}
-              </div>
-            `).join('')
-          : `<div class="item-sub">Hali jamoalar qo‘shilmagan.</div>`;
-
-        const adminForm = isAdmin ? `
-          <div class="card glass">
-            <div class="card-head">
-              <h3 class="card-title">🛠 Admin: Jamoa qo‘shish</h3>
-            </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input id="teamNameInput" type="text" placeholder="Jamoa nomi" />
-              <input id="teamCapInput" type="text" placeholder="Kapitan / izoh (ixtiyoriy)" />
-            </div>
-            <button class="btn-4k btn-mint" onclick="addTeam('${key}')">➕ Jamoa qo‘shish</button>
-          </div>
-        ` : '';
-
-        area.innerHTML = `
-          <div class="card glass">
-            <div class="card-head">
-              <h2 class="card-title">${esc(label)}</h2>
-              <span class="badge">${box.teams.length}/${maxTeams} jamoa</span>
-            </div>
-            <div class="item-sub" style="margin-bottom:12px;">
-              📢 ${esc(box.title)} • 📅 ${esc(box.date)} • ⏰ ${esc(box.time)}
-            </div>
-            ${teamsHtml}
-          </div>
-          ${adminForm}
-        `;
+        area.innerHTML = renderModeView(activeTab);
         return;
       }
 
       if (activeTab === 'ann') {
         const annList = state.announcements.length
           ? state.announcements.slice().reverse().map((a, idx) => `
-              <div class="item-row" style="align-items:flex-start;">
-                <div>
-                  <div class="item-main">📢 ${esc(a.title)}</div>
-                  <div class="item-sub">${esc(a.body)}</div>
-                  <div class="item-sub" style="margin-top:4px;">🗓 ${esc(a.date || '')}</div>
+              <div class="card glass">
+                <div class="card-head">
+                  <h3 class="card-title">📢 ${esc(a.title)}</h3>
+                  <span class="badge">${esc(a.targetMode || 'Umumiy')}</span>
                 </div>
-                ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeAnn(${state.announcements.length - 1 - idx})">O‘chirish</button>` : ''}
+                <div class="item-main" style="font-weight:500; line-height:1.45;">${esc(a.body)}</div>
+                <div class="card-head" style="margin-top:10px; margin-bottom:0;">
+                  <span class="item-sub">🗓 ${esc(a.date || '')}</span>
+                  ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeAnn(${state.announcements.length - 1 - idx})">O‘chirish</button>` : ''}
+                </div>
               </div>
             `).join('')
-          : `<div class="item-sub">Hozircha e'lonlar yo‘q.</div>`;
+          : `<div class="card glass"><div class="item-sub">Hozircha e'lonlar yo‘q.</div></div>`;
 
         const adminAnnForm = isAdmin ? `
           <div class="card glass">
@@ -534,21 +654,17 @@
               <h3 class="card-title">✍️ Yangi e'lon joylash</h3>
             </div>
             <input id="annTitleInput" type="text" placeholder="E'lon sarlavhasi" style="margin-bottom:8px;" />
-            <textarea id="annBodyInput" placeholder="E'lon matni..." style="margin-bottom:8px;"></textarea>
+            <select id="annModeSelect" style="margin-bottom:8px;">
+              <option value="4 Talik">4 Talik Liga</option>
+              <option value="2 Talik">2 Talik O'yinlar</option>
+              <option value="Umumiy">Umumiy E'lon</option>
+            </select>
+            <textarea id="annBodyInput" placeholder="E'lon matni (vaqt, talablar, ro‘yxatdan o‘tish)..." style="margin-bottom:8px;"></textarea>
             <button class="btn-4k btn-mint" onclick="addAnnouncement()">📢 E'lonni chiqarish</button>
           </div>
         ` : '';
 
-        area.innerHTML = `
-          ${adminAnnForm}
-          <div class="card glass">
-            <div class="card-head">
-              <h2 class="card-title">📢 Rasmiy e'lonlar</h2>
-              <span class="badge">${state.announcements.length} ta</span>
-            </div>
-            ${annList}
-          </div>
-        `;
+        area.innerHTML = `${adminAnnForm}${annList}`;
         return;
       }
 
@@ -597,14 +713,29 @@
       }
     }
 
-    async function addTeam(key) {
+    async function saveSchedule(key) {
+      const dEl = document.getElementById('modeDateInput');
+      const tEl = document.getElementById('modeTimeInput');
+      state[key].date = (dEl?.value || '').trim() || 'Bugun';
+      state[key].time = (tEl?.value || '').trim() || '18:00';
+      render(true);
+      await saveState();
+    }
+
+    async function setModeStatus(key, status) {
+      state[key].status = status;
+      render(true);
+      await saveState();
+    }
+
+    async function addTeam(key, byUser = false) {
       const nameEl = document.getElementById('teamNameInput');
       const capEl = document.getElementById('teamCapInput');
       const name = (nameEl?.value || '').trim();
       const captain = (capEl?.value || '').trim();
       if (!name) return showToast('Jamoa nomini kiriting');
 
-      state[key].teams.push({ name, captain });
+      state[key].teams.push({ name, captain, byUser });
       if (nameEl) nameEl.value = '';
       if (capEl) capEl.value = '';
       render(true);
@@ -617,15 +748,51 @@
       await saveState();
     }
 
+    async function recordGoal(key) {
+      const teamEl = document.getElementById('goalTeamSelect');
+      const scorerEl = document.getElementById('goalScorerInput');
+      const team = (teamEl?.value || '').trim();
+      const scorer = (scorerEl?.value || '').trim() || 'O‘yinchi';
+      if (!team) return showToast('Jamoani tanlang');
+
+      state.goals.push({
+        mode: key,
+        team,
+        scorer,
+        time: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      const existing = state.players.find(p => p.name.toLowerCase() === scorer.toLowerCase());
+      if (existing) {
+        existing.goals = (Number(existing.goals) || 0) + 1;
+        if (team && !existing.team) existing.team = team;
+      } else {
+        state.players.push({ name: scorer, team, goals: 1 });
+      }
+
+      if (scorerEl) scorerEl.value = '';
+      render(true);
+      await saveState();
+    }
+
+    async function removeGoal(key, index) {
+      state.goals.splice(index, 1);
+      render(true);
+      await saveState();
+    }
+
     async function addAnnouncement() {
       const titleEl = document.getElementById('annTitleInput');
+      const modeEl = document.getElementById('annModeSelect');
       const bodyEl = document.getElementById('annBodyInput');
       const title = (titleEl?.value || '').trim();
+      const targetMode = (modeEl?.value || 'Umumiy').trim();
       const body = (bodyEl?.value || '').trim();
       if (!title || !body) return showToast("Sarlavha va matnni to'ldiring");
 
       state.announcements.push({
         title,
+        targetMode,
         body,
         date: new Date().toLocaleDateString('uz-UZ')
       });
@@ -670,7 +837,6 @@
       showToast('Statistika yangilandi');
     }
 
-    // 60 FPS qor yog'ishi
     const canvas = document.getElementById('snowCanvas');
     const ctx = canvas.getContext('2d');
     let flakes = [];
