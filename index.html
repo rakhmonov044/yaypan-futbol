@@ -51,7 +51,7 @@
     .app {
       position: relative;
       z-index: 2;
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       padding: 14px 14px 104px;
     }
@@ -238,7 +238,7 @@
       gap: 8px;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 560px) {
       .grid-2 {
         grid-template-columns: 1fr;
       }
@@ -307,22 +307,49 @@
       color: #a7f3d0;
     }
 
-    .score-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
+    .arena-box {
       padding: 14px;
       border-radius: 18px;
-      background: rgba(6, 17, 32, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 17, 32, 0.52);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       margin-bottom: 10px;
-      text-align: center;
     }
 
-    .score-num {
+    .arena-teams {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .timer-big {
       font-size: 26px;
       font-weight: 900;
       color: #7dd3fc;
+      letter-spacing: 0.04em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.standings {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.standings th, table.standings td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    table.standings th {
+      color: var(--muted);
+      font-weight: 700;
     }
 
     .toast {
@@ -352,7 +379,7 @@
           <div class="crest">❄️⚽</div>
           <div>
             <h1>Yaypan Futbol Liga</h1>
-            <p>Qishki liga • 4 Talik, 2 Talik, E'lonlar va Statistika</p>
+            <p>Qishki liga • 5 min rotatsiya, jonli va umumiy statistika</p>
           </div>
         </div>
         <div class="status-pill">
@@ -377,6 +404,7 @@
   <script>
     const DB_BASE = 'https://yaypan-fudbol-default-rtdb.firebaseio.com/yaypan_futbol_pro';
     const ADMIN_ID = 606993130;
+    const FIVE_MIN_SEC = 5 * 60;
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -391,11 +419,19 @@
     let activeTab = 't4';
     let lastJsonSnapshot = '';
     let state = {
+      announcementOpen: false,
       t4: {
-        title: "4 Talik Qishki Liga",
+        title: "4 Talik Qishki Liga (2 soat)",
         date: "Bugun",
         time: "18:00",
         status: "Kutilmoqda",
+        sessionSecondsLeft: 120 * 60,
+        roundSecondsLeft: FIVE_MIN_SEC,
+        roundRunning: false,
+        onField: [0, 1],
+        queue: [2, 3],
+        roundGoals: {},
+        liveStats: {},
         teams: []
       },
       t2: {
@@ -407,7 +443,8 @@
       },
       goals: [],
       announcements: [],
-      players: []
+      allTimeTeams: {},
+      players: {}
     };
 
     function showToast(msg) {
@@ -424,27 +461,81 @@
       }[c]));
     }
 
-    function normalizeMode(rawMode, defTitle, defTime) {
-      const m = rawMode && typeof rawMode === 'object' ? rawMode : {};
-      return {
-        title: m.title || defTitle,
-        date: m.date || "Bugun",
-        time: m.time || defTime,
-        status: m.status || "Kutilmoqda",
-        teams: Array.isArray(m.teams) ? m.teams : (m.teams && typeof m.teams === 'object' ? Object.values(m.teams) : [])
-      };
+    function normHandle(u) {
+      const clean = String(u || '').trim().replace(/^@+/, '').toLowerCase();
+      return clean ? '@' + clean : '';
+    }
+
+    function fmtSec(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function toArr(v) {
+      return Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+    }
+
+    function toObj(v) {
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
     }
 
     function normalizeState(raw) {
       const d = raw && typeof raw === 'object' ? raw : {};
-      const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+      const t4Raw = d.t4 && typeof d.t4 === 'object' ? d.t4 : {};
+      const t2Raw = d.t2 && typeof d.t2 === 'object' ? d.t2 : {};
+      const t4Teams = toArr(t4Raw.teams);
+
       return {
-        t4: normalizeMode(d.t4, "4 Talik Qishki Liga", "18:00"),
-        t2: normalizeMode(d.t2, "2 Talik Bahs", "19:30"),
+        announcementOpen: Boolean(d.announcementOpen),
+        t4: {
+          title: t4Raw.title || "4 Talik Qishki Liga (2 soat)",
+          date: t4Raw.date || "Bugun",
+          time: t4Raw.time || "18:00",
+          status: t4Raw.status || "Kutilmoqda",
+          sessionSecondsLeft: Number.isFinite(Number(t4Raw.sessionSecondsLeft)) ? Number(t4Raw.sessionSecondsLeft) : 120 * 60,
+          roundSecondsLeft: Number.isFinite(Number(t4Raw.roundSecondsLeft)) ? Number(t4Raw.roundSecondsLeft) : FIVE_MIN_SEC,
+          roundRunning: Boolean(t4Raw.roundRunning),
+          onField: Array.isArray(t4Raw.onField) && t4Raw.onField.length === 2 ? t4Raw.onField : [0, 1],
+          queue: Array.isArray(t4Raw.queue) ? t4Raw.queue : (t4Teams.length > 2 ? t4Teams.slice(2).map((_, i) => i + 2) : []),
+          roundGoals: toObj(t4Raw.roundGoals),
+          liveStats: toObj(t4Raw.liveStats),
+          teams: t4Teams
+        },
+        t2: {
+          title: t2Raw.title || "2 Talik Bahs",
+          date: t2Raw.date || "Bugun",
+          time: t2Raw.time || "19:30",
+          status: t2Raw.status || "Kutilmoqda",
+          teams: toArr(t2Raw.teams)
+        },
         goals: toArr(d.goals),
         announcements: toArr(d.announcements),
-        players: toArr(d.players)
+        allTimeTeams: toObj(d.allTimeTeams),
+        players: toObj(d.players)
       };
+    }
+
+    function ensureLiveStatEntry(teamName) {
+      if (!state.t4.liveStats[teamName]) {
+        state.t4.liveStats[teamName] = { wins: 0, draws: 0, goals: 0 };
+      }
+      if (!state.allTimeTeams[teamName]) {
+        state.allTimeTeams[teamName] = { wins: 0, draws: 0, goals: 0 };
+      }
+    }
+
+    function addTeamStat(teamName, { win = 0, draw = 0, goal = 0 }) {
+      if (!teamName) return;
+      ensureLiveStatEntry(teamName);
+      state.t4.liveStats[teamName].wins += win;
+      state.t4.liveStats[teamName].draws += draw;
+      state.t4.liveStats[teamName].goals += goal;
+
+      state.allTimeTeams[teamName].wins += win;
+      state.allTimeTeams[teamName].draws += draw;
+      state.allTimeTeams[teamName].goals += goal;
     }
 
     async function fetchState(force = false) {
@@ -498,335 +589,533 @@
       render(true);
     }
 
-    function renderModeView(key) {
-      const box = state[key];
-      const maxTeams = key === 't4' ? 4 : 2;
-      const label = key === 't4' ? '4 Talik Liga' : "2 Talik O'yinlar";
-      const isStarted = box.status === 'Boshlandi';
-      const isFinished = box.status === 'Tugallandi';
+    function syncQueueFromTeams() {
+      const len = state.t4.teams.length;
+      if (!len) {
+        state.t4.onField = [];
+        state.t4.queue = [];
+        return;
+      }
+      const validOn = state.t4.onField.filter(idx => idx >= 0 && idx < len);
+      const used = new Set(validOn);
+      for (let i = 0; i < len && validOn.length < 2; i++) {
+        if (!used.has(i)) {
+          validOn.push(i);
+          used.add(i);
+        }
+      }
+      const nextQueue = state.t4.queue.filter(idx => idx >= 0 && idx < len && !used.has(idx));
+      for (let i = 0; i < len; i++) {
+        if (!used.has(i) && !nextQueue.includes(i)) {
+          nextQueue.push(i);
+        }
+      }
+      state.t4.onField = validOn;
+      state.t4.queue = nextQueue;
+    }
 
-      const tA = box.teams[0]?.name || '1-Jamoa';
-      const tB = box.teams[1]?.name || '2-Jamoa';
-      const modeGoals = state.goals.filter(g => g.mode === key);
-      const goalsA = modeGoals.filter(g => g.team === tA).length;
-      const goalsB = modeGoals.filter(g => g.team === tB).length;
+    function renderT4View() {
+      syncQueueFromTeams();
+      const box = state.t4;
+      const maxTeams = 4;
+      const tA = box.teams[box.onField[0]];
+      const tB = box.teams[box.onField[1]];
+      const gA = tA ? (Number(box.roundGoals[tA.name]) || 0) : 0;
+      const gB = tB ? (Number(box.roundGoals[tB.name]) || 0) : 0;
 
+      const teamsHtml = box.teams.length
+        ? box.teams.map((t, i) => {
+            const playersStr = (t.players || []).map(p => `${esc(p.name || '')} (${esc(p.username || '')})`).filter(Boolean).join(', ');
+            const isActive = box.onField.includes(i);
+            return `
+              <div class="item-row">
+                <div>
+                  <div class="item-main">${i + 1}. 🛡 ${esc(t.name)} ${isActive ? '<span class="badge badge-live" style="margin-left:6px;">Maydonda</span>' : ''}</div>
+                  <div class="item-sub">Kapitan: ${esc(t.captain || '-')} • Tel: ${esc(t.phone || '-')}</div>
+                  ${playersStr ? `<div class="item-sub">Tarkib: ${playersStr}</div>` : ''}
+                </div>
+                ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeT4Team(${i})">O‘chirish</button>` : ''}
+              </div>
+            `;
+          }).join('')
+        : `<div class="item-sub">Hali jamoalar qo‘shilmagan.</div>`;
+
+      const joinSection = state.announcementOpen ? `
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">➕ Jamoa qo‘shish (E'lon ochiq)</h3>
+            <span class="badge">${box.teams.length}/${maxTeams}</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input id="t4TeamName" type="text" placeholder="Jamoa nomi" />
+            <input id="t4CaptainName" type="text" placeholder="Kapitan ismi" />
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input id="t4Phone" type="tel" placeholder="Kapitan telefon raqami (+998...)" />
+            <input id="t4PlayersInput" type="text" placeholder="O'yinchilar @username (vergul bilan, mas: @ali, @vali)" />
+          </div>
+          <button class="btn-4k btn-mint" onclick="registerT4Team()">✅ Jamoani ro‘yxatga qo‘shish</button>
+        </div>
+      ` : `
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">🔒 Jamoa qo‘shish</h3>
+            <span class="badge">Yopiq</span>
+          </div>
+          <div class="item-main" style="color:#fde68a;">Bugun e'lon yo‘q</div>
+          <div class="item-sub">Admin e'lon bergandan keyin jamoa qo‘shish oynasi ochiladi.</div>
+        </div>
+      `;
+
+      const liveStandingsRows = box.teams.map(t => {
+        const st = box.liveStats[t.name] || { wins: 0, draws: 0, goals: 0 };
+        return `
+          <tr>
+            <td><b>${esc(t.name)}</b></td>
+            <td>${Number(st.wins) || 0}</td>
+            <td>${Number(st.draws) || 0}</td>
+            <td>${Number(st.goals) || 0}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="card glass">
+          <div class="card-head">
+            <h2 class="card-title">🏆 4 Talik Qishki Liga</h2>
+            <span class="badge ${box.status === 'Boshlandi' ? 'badge-live' : ''}">${box.teams.length}/${maxTeams} • ${esc(box.status)}</span>
+          </div>
+          <div class="meta-strip">
+            <span class="meta-chip">📅 ${esc(box.date)}</span>
+            <span class="meta-chip">⏰ ${esc(box.time)}</span>
+            <span class="meta-chip">⏳ Umumiy sessiya: ${fmtSec(box.sessionSecondsLeft)}</span>
+          </div>
+          ${isAdmin ? `
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input id="t4DateInput" type="text" value="${esc(box.date)}" placeholder="Sana" />
+              <input id="t4TimeInput" type="text" value="${esc(box.time)}" placeholder="Soat" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn-4k" onclick="saveT4Schedule()">🕒 Vaqtni saqlash</button>
+              <button class="btn-4k btn-mint" onclick="startT4League()">▶️ 4 Talikni boshlash (5 min)</button>
+            </div>
+          ` : ''}
+          ${teamsHtml}
+        </div>
+
+        ${joinSection}
+
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">⏱ 5 Daqiqalik Maydon Rotatsiyasi</h3>
+            <span class="badge ${box.roundRunning ? 'badge-live' : ''}">${box.roundRunning ? '5 min ketmoqda' : 'To‘xtagan'}</span>
+          </div>
+          <div class="arena-box">
+            <div style="text-align:center;">
+              <div class="item-sub">5 daqiqalik taymer</div>
+              <div class="timer-big">${fmtSec(box.roundSecondsLeft)}</div>
+            </div>
+            <div class="arena-teams">
+              <div>
+                <div class="item-main">${tA ? esc(tA.name) : '1-Jamoa'}</div>
+                <div class="timer-big">${gA}</div>
+              </div>
+              <div style="font-weight:800; opacity:0.65;">VS</div>
+              <div>
+                <div class="item-main">${tB ? esc(tB.name) : '2-Jamoa'}</div>
+                <div class="timer-big">${gB}</div>
+              </div>
+            </div>
+            <div class="item-sub" style="text-align:center;">
+              Navbatdagi jamoalar: ${box.queue.map(idx => esc(box.teams[idx]?.name || '')).filter(Boolean).join(', ') || 'Yo‘q'}
+            </div>
+          </div>
+
+          ${tA && tB ? `
+            <div class="grid-2" style="margin-bottom:8px;">
+              <select id="goalScorerSelect">
+                <option value="">O‘yinchi @username (ixtiyoriy)</option>
+                ${[...(tA.players || []), ...(tB.players || [])].map(p => `<option value="${esc(p.username || '')}">${esc(p.username || p.name)}</option>`).join('')}
+              </select>
+              <input id="goalScorerManual" type="text" placeholder="Yoki @username yozing (mas: @sardor)" />
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <button class="btn-4k btn-mint" onclick="scoreIn5Min('${esc(tA.name)}')">⚽ ${esc(tA.name)} gol urdi (Qoladi)</button>
+              <button class="btn-4k btn-mint" onclick="scoreIn5Min('${esc(tB.name)}')">⚽ ${esc(tB.name)} gol urdi (Qoladi)</button>
+            </div>
+            ${isAdmin ? `
+              <button class="btn-4k btn-gold" onclick="handle5MinDraw()">🤝 5 daqiqa durang (Ikkalasi chiqadi)</button>
+            ` : ''}
+          ` : `<div class="item-sub">Maydonga tushish uchun kamida 2 ta jamoa kerak.</div>`}
+        </div>
+
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">📋 4 Talik Jonli Statistika</h3>
+            <span class="badge">G‘alaba / Durang / Gol</span>
+          </div>
+          <div class="table-wrap">
+            <table class="standings">
+              <thead>
+                <tr>
+                  <th>Jamoa</th>
+                  <th>G‘alaba</th>
+                  <th>Durang</th>
+                  <th>Gol</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${liveStandingsRows || '<tr><td colspan="4">Jamoalar yo‘q</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderT2View() {
+      const box = state.t2;
+      const maxTeams = 2;
       const teamsHtml = box.teams.length
         ? box.teams.map((t, i) => `
             <div class="item-row">
               <div>
-                <div class="item-main">${i + 1}. 🛡 ${esc(t.name)} ${t.byUser ? '<span class="item-sub">(Jamoa arizasi)</span>' : ''}</div>
-                <div class="item-sub">${esc(t.captain || 'Kapitan ko‘rsatilmagan')}</div>
+                <div class="item-main">${i + 1}. ⚔️ ${esc(t.name)}</div>
+                <div class="item-sub">Kapitan: ${esc(t.captain || '-')} • Tel: ${esc(t.phone || '-')}</div>
               </div>
-              ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeTeam('${key}', ${i})">O‘chirish</button>` : ''}
+              ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeT2Team(${i})">O‘chirish</button>` : ''}
             </div>
           `).join('')
-        : `<div class="item-sub">Hali jamoalar qo‘shilmagan.</div>`;
+        : `<div class="item-sub">Hali 2 talik jamoalar qo‘shilmagan.</div>`;
 
-      const matchControlCard = `
+      const joinT2 = state.announcementOpen ? `
         <div class="card glass">
           <div class="card-head">
-            <h3 class="card-title">⏱ O‘yin holati va vaqti</h3>
-            <span class="badge ${isStarted ? 'badge-live' : ''}">${esc(box.status)}</span>
-          </div>
-          ${isAdmin ? `
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input id="modeDateInput" type="text" value="${esc(box.date)}" placeholder="Sana (masalan: Bugun)" />
-              <input id="modeTimeInput" type="text" value="${esc(box.time)}" placeholder="Soat (masalan: 18:30)" />
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn-4k" onclick="saveSchedule('${key}')">🕒 Vaqtni saqlash</button>
-              <button class="btn-4k btn-mint" onclick="setModeStatus('${key}', 'Boshlandi')">▶️ O‘yinni boshlash</button>
-              <button class="btn-4k btn-gold" onclick="setModeStatus('${key}', 'Tugallandi')">🏁 Yakunlash</button>
-            </div>
-          ` : `
-            <div class="item-sub">Boshlanish vaqti: <b>${esc(box.date)}</b> • <b>${esc(box.time)}</b></div>
-          `}
-        </div>
-      `;
-
-      const goalTrackerCard = `
-        <div class="card glass">
-          <div class="card-head">
-            <h3 class="card-title">⚽ Gol va Hisob qaydnomasi</h3>
-            <span class="badge">${modeGoals.length} gol</span>
-          </div>
-          ${key === 't2' ? `
-            <div class="score-box">
-              <div>
-                <div class="item-main">${esc(tA)}</div>
-                <div class="score-num">${goalsA}</div>
-              </div>
-              <div style="font-size:18px; font-weight:800; opacity:0.6;">:</div>
-              <div>
-                <div class="item-main">${esc(tB)}</div>
-                <div class="score-num">${goalsB}</div>
-              </div>
-            </div>
-          ` : ''}
-          ${box.teams.length ? `
-            <div class="grid-2" style="margin-bottom:8px;">
-              <select id="goalTeamSelect">
-                ${box.teams.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('')}
-              </select>
-              <input id="goalScorerInput" type="text" placeholder="Gol urgan o‘yinchi ismi" />
-            </div>
-            <button class="btn-4k btn-mint" onclick="recordGoal('${key}')">⚽ Gol urildi (Qayd etish)</button>
-          ` : `<div class="item-sub">Gol qayd etish uchun avval jamoa qo‘shing.</div>`}
-
-          <div style="margin-top:12px;">
-            ${modeGoals.length ? modeGoals.slice().reverse().map((g, idx) => `
-              <div class="item-row">
-                <div>
-                  <div class="item-main">⚽ ${esc(g.scorer || 'Noma’lum o‘yinchi')} — <b>${esc(g.team)}</b></div>
-                  <div class="item-sub">${esc(g.time || '')}</div>
-                </div>
-                ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeGoal('${key}', ${state.goals.length - 1 - idx})">O‘chirish</button>` : ''}
-              </div>
-            `).join('') : `<div class="item-sub">Hali gol qayd etilmagan.</div>`}
-          </div>
-        </div>
-      `;
-
-      const joinFormCard = `
-        <div class="card glass">
-          <div class="card-head">
-            <h3 class="card-title">${isAdmin ? '🛠 Admin: Jamoa qo‘shish' : '➕ Jamoa qo‘shish (Ro‘yxatdan o‘tish)'}</h3>
+            <h3 class="card-title">➕ 2 Talikka jamoa qo‘shish</h3>
             <span class="badge">${box.teams.length}/${maxTeams}</span>
           </div>
           <div class="grid-2" style="margin-bottom:8px;">
-            <input id="teamNameInput" type="text" placeholder="Jamoa nomi" />
-            <input id="teamCapInput" type="text" placeholder="Kapitan / telefon yoki izoh" />
+            <input id="t2TeamName" type="text" placeholder="Jamoa nomi" />
+            <input id="t2Captain" type="text" placeholder="Kapitan ismi" />
           </div>
-          <button class="btn-4k btn-mint" onclick="addTeam('${key}', ${!isAdmin})">➕ Jamoani qo‘shish</button>
-          ${!isAdmin && box.teams.length >= maxTeams ? `<div class="item-sub" style="margin-top:6px; color:#fde68a;">Asosiy ${maxTeams} talik o‘rin to‘lgan, qo‘shsangiz zaxira/qo‘shimcha ro‘yxatga tushadi.</div>` : ''}
+          <input id="t2Phone" type="tel" placeholder="Kapitan telefon raqami" style="margin-bottom:8px;" />
+          <button class="btn-4k btn-mint" onclick="registerT2Team()">✅ Qo‘shish</button>
+        </div>
+      ` : `
+        <div class="card glass">
+          <div class="item-main" style="color:#fde68a;">Bugun e'lon yo‘q</div>
+          <div class="item-sub">Admin e'lon bergandan keyin jamoa qo‘shish oynasi ochiladi.</div>
         </div>
       `;
 
       return `
         <div class="card glass">
           <div class="card-head">
-            <h2 class="card-title">${esc(label)}</h2>
-            <span class="badge ${isStarted ? 'badge-live' : ''}">${box.teams.length}/${maxTeams} jamoa • ${esc(box.status)}</span>
+            <h2 class="card-title">⚔️ 2 Talik O'yinlar</h2>
+            <span class="badge ${box.status === 'Boshlandi' ? 'badge-live' : ''}">${box.teams.length}/${maxTeams} • ${esc(box.status)}</span>
           </div>
           <div class="meta-strip">
-            <span class="meta-chip">📢 ${esc(box.title)}</span>
             <span class="meta-chip">📅 ${esc(box.date)}</span>
             <span class="meta-chip">⏰ ${esc(box.time)}</span>
           </div>
+          ${isAdmin ? `
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input id="t2DateInput" type="text" value="${esc(box.date)}" placeholder="Sana" />
+              <input id="t2TimeInput" type="text" value="${esc(box.time)}" placeholder="Soat" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn-4k" onclick="saveT2Schedule()">🕒 Vaqtni saqlash</button>
+              <button class="btn-4k btn-mint" onclick="startT2Match()">▶️ 2 Talikni boshlash</button>
+            </div>
+          ` : ''}
           ${teamsHtml}
         </div>
-        ${matchControlCard}
-        ${joinFormCard}
-        ${goalTrackerCard}
+        ${joinT2}
+      `;
+    }
+
+    function renderAnnouncementsView() {
+      const annCards = state.announcements.length
+        ? state.announcements.slice().reverse().map((a, idx) => `
+            <div class="card glass">
+              <div class="card-head">
+                <h3 class="card-title">📢 ${esc(a.title)}</h3>
+                <span class="badge">${esc(a.date || '')}</span>
+              </div>
+              <div class="item-main" style="font-weight:500; line-height:1.45;">${esc(a.body)}</div>
+              ${isAdmin ? `
+                <div style="margin-top:10px;">
+                  <button class="btn-4k btn-danger" onclick="removeAnnouncement(${state.announcements.length - 1 - idx})">O‘chirish</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')
+        : `<div class="card glass"><div class="item-main" style="color:#fde68a;">Bugun e'lon yo‘q</div><div class="item-sub">Hozircha faol e'lon joylanmagan.</div></div>`;
+
+      const adminBox = isAdmin ? `
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">✍️ Admin: E'lon boshqaruvi</h3>
+            <span class="badge ${state.announcementOpen ? 'badge-live' : ''}">${state.announcementOpen ? 'Jamoa qo‘shish OCHIQ' : 'YOPIQ'}</span>
+          </div>
+          <input id="annTitle" type="text" placeholder="E'lon sarlavhasi (mas: Bugun 4 talik liga!)" style="margin-bottom:8px;" />
+          <textarea id="annBody" placeholder="E'lon matni, vaqt va qoidalar..." style="margin-bottom:8px;"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-4k btn-mint" onclick="publishAnnouncement(true)">📢 E'lon berish + Jamoa qo‘shishni ochish</button>
+            <button class="btn-4k btn-gold" onclick="toggleRegistration()">${state.announcementOpen ? '🔒 Jamoa qo‘shishni yopish' : '🔓 Jamoa qo‘shishni ochish'}</button>
+          </div>
+        </div>
+      ` : '';
+
+      return `${adminBox}${annCards}`;
+    }
+
+    function renderStatsView() {
+      const allTeamsArr = Object.entries(state.allTimeTeams)
+        .map(([name, st]) => ({ name, wins: Number(st.wins) || 0, draws: Number(st.draws) || 0, goals: Number(st.goals) || 0 }))
+        .sort((a, b) => (b.wins - a.wins) || (b.goals - a.goals));
+
+      const scorersArr = Object.entries(state.players)
+        .map(([handle, p]) => ({ handle, team: p.team || '', goals: Number(p.goals) || 0 }))
+        .sort((a, b) => b.goals - a.goals);
+
+      const teamRows = allTeamsArr.length
+        ? allTeamsArr.map((t, i) => `
+            <tr>
+              <td>${i + 1}. <b>${esc(t.name)}</b></td>
+              <td>${t.wins}</td>
+              <td>${t.draws}</td>
+              <td>${t.goals}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="4">Hali umumiy jamoa statistikasi yo‘q</td></tr>`;
+
+      const scorerRows = scorersArr.length
+        ? scorersArr.map((s, i) => `
+            <div class="item-row">
+              <div>
+                <div class="item-main">${i + 1}. ${esc(s.handle)}</div>
+                <div class="item-sub">${esc(s.team || 'Jamoa ko‘rsatilmagan')}</div>
+              </div>
+              <span class="badge">⚽ ${s.goals} gol</span>
+            </div>
+          `).join('')
+        : `<div class="item-sub">Hali gol urgan o‘yinchilar qayd etilmagan.</div>`;
+
+      return `
+        <div class="card glass">
+          <div class="card-head">
+            <h2 class="card-title">📊 Umumiy Jamoalar Statistikasi</h2>
+            <button class="btn-4k" onclick="manualRefreshStats()">🔄 Yangilash</button>
+          </div>
+          <div class="table-wrap">
+            <table class="standings">
+              <thead>
+                <tr>
+                  <th>Jamoa</th>
+                  <th>G‘alaba</th>
+                  <th>Durang</th>
+                  <th>Gol</th>
+                </tr>
+              </thead>
+              <tbody>${teamRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-head">
+            <h3 class="card-title">⚽ To‘purarlar (@username bo‘yicha)</h3>
+            <span class="badge">${scorersArr.length} o‘yinchi</span>
+          </div>
+          ${scorerRows}
+        </div>
       `;
     }
 
     function render(forceRender = false) {
       if (!forceRender && isUserTyping()) return;
       const area = document.getElementById('contentArea');
-
-      if (activeTab === 't4' || activeTab === 't2') {
-        area.innerHTML = renderModeView(activeTab);
-        return;
-      }
-
-      if (activeTab === 'ann') {
-        const annList = state.announcements.length
-          ? state.announcements.slice().reverse().map((a, idx) => `
-              <div class="card glass">
-                <div class="card-head">
-                  <h3 class="card-title">📢 ${esc(a.title)}</h3>
-                  <span class="badge">${esc(a.targetMode || 'Umumiy')}</span>
-                </div>
-                <div class="item-main" style="font-weight:500; line-height:1.45;">${esc(a.body)}</div>
-                <div class="card-head" style="margin-top:10px; margin-bottom:0;">
-                  <span class="item-sub">🗓 ${esc(a.date || '')}</span>
-                  ${isAdmin ? `<button class="btn-4k btn-danger" onclick="removeAnn(${state.announcements.length - 1 - idx})">O‘chirish</button>` : ''}
-                </div>
-              </div>
-            `).join('')
-          : `<div class="card glass"><div class="item-sub">Hozircha e'lonlar yo‘q.</div></div>`;
-
-        const adminAnnForm = isAdmin ? `
-          <div class="card glass">
-            <div class="card-head">
-              <h3 class="card-title">✍️ Yangi e'lon joylash</h3>
-            </div>
-            <input id="annTitleInput" type="text" placeholder="E'lon sarlavhasi" style="margin-bottom:8px;" />
-            <select id="annModeSelect" style="margin-bottom:8px;">
-              <option value="4 Talik">4 Talik Liga</option>
-              <option value="2 Talik">2 Talik O'yinlar</option>
-              <option value="Umumiy">Umumiy E'lon</option>
-            </select>
-            <textarea id="annBodyInput" placeholder="E'lon matni (vaqt, talablar, ro‘yxatdan o‘tish)..." style="margin-bottom:8px;"></textarea>
-            <button class="btn-4k btn-mint" onclick="addAnnouncement()">📢 E'lonni chiqarish</button>
-          </div>
-        ` : '';
-
-        area.innerHTML = `${adminAnnForm}${annList}`;
-        return;
-      }
-
-      if (activeTab === 'stats') {
-        const sorted = [...state.players].sort((a, b) => (Number(b.goals) || 0) - (Number(a.goals) || 0));
-        const medals = ['🥇', '🥈', '🥉'];
-
-        const statsHtml = sorted.length
-          ? sorted.map((p, i) => `
-              <div class="item-row">
-                <div>
-                  <div class="item-main">${medals[i] || (i + 1) + '.'} ${esc(p.name)}</div>
-                  <div class="item-sub">${esc(p.team || 'Jamoa ko‘rsatilmagan')}</div>
-                </div>
-                <span class="badge">⚽ ${Number(p.goals) || 0} gol</span>
-              </div>
-            `).join('')
-          : `<div class="item-sub">Hali statistika kiritilmagan.</div>`;
-
-        const adminStatForm = isAdmin ? `
-          <div class="card glass">
-            <div class="card-head">
-              <h3 class="card-title">⚽ To‘purar qo‘shish / yangilash</h3>
-            </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input id="playerNameInput" type="text" placeholder="O‘yinchi ismi" />
-              <input id="playerTeamInput" type="text" placeholder="Jamoasi" />
-            </div>
-            <div class="grid-2">
-              <input id="playerGoalsInput" type="number" min="0" placeholder="Gollar soni" />
-              <button class="btn-4k btn-mint" onclick="addOrUpdatePlayer()">💾 Saqlash</button>
-            </div>
-          </div>
-        ` : '';
-
-        area.innerHTML = `
-          <div class="card glass">
-            <div class="card-head">
-              <h2 class="card-title">📊 To‘purarlar jadvali</h2>
-              <button class="btn-4k" onclick="manualRefreshStats()">🔄 Yangilash</button>
-            </div>
-            ${statsHtml}
-          </div>
-          ${adminStatForm}
-        `;
-      }
+      if (activeTab === 't4') area.innerHTML = renderT4View();
+      else if (activeTab === 't2') area.innerHTML = renderT2View();
+      else if (activeTab === 'ann') area.innerHTML = renderAnnouncementsView();
+      else if (activeTab === 'stats') area.innerHTML = renderStatsView();
     }
 
-    async function saveSchedule(key) {
-      const dEl = document.getElementById('modeDateInput');
-      const tEl = document.getElementById('modeTimeInput');
-      state[key].date = (dEl?.value || '').trim() || 'Bugun';
-      state[key].time = (tEl?.value || '').trim() || '18:00';
-      render(true);
-      await saveState();
-    }
-
-    async function setModeStatus(key, status) {
-      state[key].status = status;
-      render(true);
-      await saveState();
-    }
-
-    async function addTeam(key, byUser = false) {
-      const nameEl = document.getElementById('teamNameInput');
-      const capEl = document.getElementById('teamCapInput');
-      const name = (nameEl?.value || '').trim();
-      const captain = (capEl?.value || '').trim();
-      if (!name) return showToast('Jamoa nomini kiriting');
-
-      state[key].teams.push({ name, captain, byUser });
-      if (nameEl) nameEl.value = '';
-      if (capEl) capEl.value = '';
-      render(true);
-      await saveState();
-    }
-
-    async function removeTeam(key, index) {
-      state[key].teams.splice(index, 1);
-      render(true);
-      await saveState();
-    }
-
-    async function recordGoal(key) {
-      const teamEl = document.getElementById('goalTeamSelect');
-      const scorerEl = document.getElementById('goalScorerInput');
-      const team = (teamEl?.value || '').trim();
-      const scorer = (scorerEl?.value || '').trim() || 'O‘yinchi';
-      if (!team) return showToast('Jamoani tanlang');
-
-      state.goals.push({
-        mode: key,
-        team,
-        scorer,
-        time: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })
-      });
-
-      const existing = state.players.find(p => p.name.toLowerCase() === scorer.toLowerCase());
-      if (existing) {
-        existing.goals = (Number(existing.goals) || 0) + 1;
-        if (team && !existing.team) existing.team = team;
-      } else {
-        state.players.push({ name: scorer, team, goals: 1 });
-      }
-
-      if (scorerEl) scorerEl.value = '';
-      render(true);
-      await saveState();
-    }
-
-    async function removeGoal(key, index) {
-      state.goals.splice(index, 1);
-      render(true);
-      await saveState();
-    }
-
-    async function addAnnouncement() {
-      const titleEl = document.getElementById('annTitleInput');
-      const modeEl = document.getElementById('annModeSelect');
-      const bodyEl = document.getElementById('annBodyInput');
-      const title = (titleEl?.value || '').trim();
-      const targetMode = (modeEl?.value || 'Umumiy').trim();
-      const body = (bodyEl?.value || '').trim();
-      if (!title || !body) return showToast("Sarlavha va matnni to'ldiring");
+    async function publishAnnouncement(openJoin) {
+      const title = (document.getElementById('annTitle')?.value || '').trim();
+      const body = (document.getElementById('annBody')?.value || '').trim();
+      if (!title || !body) return showToast("Sarlavha va matnni kiriting");
 
       state.announcements.push({
         title,
-        targetMode,
         body,
         date: new Date().toLocaleDateString('uz-UZ')
       });
-      if (titleEl) titleEl.value = '';
-      if (bodyEl) bodyEl.value = '';
+      state.announcementOpen = openJoin;
+      state.t4.liveStats = {};
+      state.t4.roundGoals = {};
       render(true);
       await saveState();
     }
 
-    async function removeAnn(index) {
+    async function toggleRegistration() {
+      state.announcementOpen = !state.announcementOpen;
+      render(true);
+      await saveState();
+    }
+
+    async function removeAnnouncement(index) {
       state.announcements.splice(index, 1);
       render(true);
       await saveState();
     }
 
-    async function addOrUpdatePlayer() {
-      const nameEl = document.getElementById('playerNameInput');
-      const teamEl = document.getElementById('playerTeamInput');
-      const goalsEl = document.getElementById('playerGoalsInput');
-      const name = (nameEl?.value || '').trim();
-      const team = (teamEl?.value || '').trim();
-      const goals = Number(goalsEl?.value || 0);
-      if (!name) return showToast('O‘yinchi ismini kiriting');
+    async function registerT4Team() {
+      const name = (document.getElementById('t4TeamName')?.value || '').trim();
+      const captain = (document.getElementById('t4CaptainName')?.value || '').trim();
+      const phone = (document.getElementById('t4Phone')?.value || '').trim();
+      const rawPlayers = (document.getElementById('t4PlayersInput')?.value || '').trim();
 
-      const existing = state.players.find(p => p.name.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        existing.goals = goals;
-        if (team) existing.team = team;
-      } else {
-        state.players.push({ name, team, goals });
+      if (!name) return showToast('Jamoa nomini kiriting');
+      if (!phone) return showToast('Kapitan telefon raqamini qoldiring');
+
+      const players = rawPlayers
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(s => ({ name: s, username: normHandle(s) }));
+
+      state.t4.teams.push({ name, captain, phone, players });
+      ensureLiveStatEntry(name);
+      syncQueueFromTeams();
+      render(true);
+      await saveState();
+    }
+
+    async function removeT4Team(index) {
+      state.t4.teams.splice(index, 1);
+      syncQueueFromTeams();
+      render(true);
+      await saveState();
+    }
+
+    async function saveT4Schedule() {
+      state.t4.date = (document.getElementById('t4DateInput')?.value || '').trim() || 'Bugun';
+      state.t4.time = (document.getElementById('t4TimeInput')?.value || '').trim() || '18:00';
+      render(true);
+      await saveState();
+    }
+
+    async function startT4League() {
+      syncQueueFromTeams();
+      state.t4.status = 'Boshlandi';
+      state.t4.roundSecondsLeft = FIVE_MIN_SEC;
+      state.t4.roundRunning = true;
+      state.t4.roundGoals = {};
+      render(true);
+      await saveState();
+    }
+
+    function rotateAfterGoal(winnerName) {
+      syncQueueFromTeams();
+      const idxA = state.t4.onField[0];
+      const idxB = state.t4.onField[1];
+      const teamA = state.t4.teams[idxA]?.name;
+      const teamB = state.t4.teams[idxB]?.name;
+
+      const winnerIdx = winnerName === teamA ? idxA : idxB;
+      const loserIdx = winnerName === teamA ? idxB : idxA;
+
+      addTeamStat(winnerName, { win: 1, goal: 0 });
+      if (Number.isInteger(loserIdx)) {
+        state.t4.queue.push(loserIdx);
       }
-      if (nameEl) nameEl.value = '';
-      if (teamEl) teamEl.value = '';
-      if (goalsEl) goalsEl.value = '';
+      const nextChallenger = state.t4.queue.shift();
+      state.t4.onField = Number.isInteger(nextChallenger) ? [winnerIdx, nextChallenger] : [winnerIdx];
+      state.t4.roundGoals = {};
+      state.t4.roundSecondsLeft = FIVE_MIN_SEC;
+      state.t4.roundRunning = true;
+    }
+
+    async function scoreIn5Min(teamName) {
+      const sel = (document.getElementById('goalScorerSelect')?.value || '').trim();
+      const man = (document.getElementById('goalScorerManual')?.value || '').trim();
+      const handle = normHandle(man || sel);
+
+      addTeamStat(teamName, { goal: 1 });
+      state.t4.roundGoals[teamName] = (Number(state.t4.roundGoals[teamName]) || 0) + 1;
+
+      if (handle) {
+        if (!state.players[handle]) {
+          state.players[handle] = { team: teamName, goals: 0 };
+        }
+        state.players[handle].goals = (Number(state.players[handle].goals) || 0) + 1;
+        state.players[handle].team = teamName;
+      }
+
+      state.goals.push({
+        team: teamName,
+        scorer: handle || 'Noma’lum',
+        time: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      rotateAfterGoal(teamName);
+      render(true);
+      await saveState();
+    }
+
+    async function handle5MinDraw() {
+      syncQueueFromTeams();
+      const idxA = state.t4.onField[0];
+      const idxB = state.t4.onField[1];
+      const nameA = state.t4.teams[idxA]?.name;
+      const nameB = state.t4.teams[idxB]?.name;
+
+      if (nameA) addTeamStat(nameA, { draw: 1 });
+      if (nameB) addTeamStat(nameB, { draw: 1 });
+
+      if (Number.isInteger(idxA)) state.t4.queue.push(idxA);
+      if (Number.isInteger(idxB)) state.t4.queue.push(idxB);
+
+      const n1 = state.t4.queue.shift();
+      const n2 = state.t4.queue.shift();
+      state.t4.onField = [n1, n2].filter(Number.isInteger);
+      state.t4.roundGoals = {};
+      state.t4.roundSecondsLeft = FIVE_MIN_SEC;
+      state.t4.roundRunning = true;
+
+      render(true);
+      await saveState();
+    }
+
+    async function registerT2Team() {
+      const name = (document.getElementById('t2TeamName')?.value || '').trim();
+      const captain = (document.getElementById('t2Captain')?.value || '').trim();
+      const phone = (document.getElementById('t2Phone')?.value || '').trim();
+      if (!name) return showToast('Jamoa nomini kiriting');
+      if (!phone) return showToast('Telefon raqamini kiriting');
+
+      state.t2.teams.push({ name, captain, phone });
+      render(true);
+      await saveState();
+    }
+
+    async function removeT2Team(index) {
+      state.t2.teams.splice(index, 1);
+      render(true);
+      await saveState();
+    }
+
+    async function saveT2Schedule() {
+      state.t2.date = (document.getElementById('t2DateInput')?.value || '').trim() || 'Bugun';
+      state.t2.time = (document.getElementById('t2TimeInput')?.value || '').trim() || '19:30';
+      render(true);
+      await saveState();
+    }
+
+    async function startT2Match() {
+      state.t2.status = 'Boshlandi';
       render(true);
       await saveState();
     }
@@ -837,6 +1126,27 @@
       showToast('Statistika yangilandi');
     }
 
+    // 1 soniyalik taymer (klaviaturaga tegmaydi)
+    setInterval(() => {
+      if (state.t4.sessionSecondsLeft > 0 && state.t4.status === 'Boshlandi') {
+        state.t4.sessionSecondsLeft -= 1;
+      }
+      if (state.t4.roundRunning && state.t4.roundSecondsLeft > 0) {
+        state.t4.roundSecondsLeft -= 1;
+        if (state.t4.roundSecondsLeft === 0) {
+          state.t4.roundRunning = false;
+          if (isAdmin) {
+            handle5MinDraw();
+            return;
+          }
+        }
+      }
+      if (!isUserTyping() && activeTab === 't4') {
+        render(false);
+      }
+    }, 1000);
+
+    // 60 FPS qor yog'ishi
     const canvas = document.getElementById('snowCanvas');
     const ctx = canvas.getContext('2d');
     let flakes = [];
